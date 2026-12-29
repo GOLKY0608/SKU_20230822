@@ -2,8 +2,6 @@
 
 알람과 할 일을 한 화면에서 관리하는 앱입니다. 웹 브라우저에서 바로 쓸 수 있고, 같은 화면을 휴대폰(Expo)에서도 열 수 있습니다.
 
-**[바로 실행하기](https://golky0608.github.io/alimjang/)** (휴대폰 화면 크기에 맞춰 만들었습니다)
-
 | 시연 | 리마인더 | 알람 |
 | :---: | :---: | :---: |
 | <img src="docs/images/시연.gif" alt="할 일을 추가하고 알람이 울리기까지의 시연" width="180"> | <img src="docs/images/리마인더_목록.png" alt="리마인더 목록 화면" width="180"> | <img src="docs/images/알람_목록.png" alt="알람 목록 화면" width="180"> |
@@ -73,7 +71,7 @@ flowchart TD
 
 ## 실행 방법
 
-**웹:** [실행 링크](https://golky0608.github.io/alimjang/)를 열거나 `index.html`을 브라우저로 엽니다.
+**웹:** `index.html`을 브라우저로 엽니다.
 
 **휴대폰:** Node.js 22.13 이상과 휴대폰의 Expo Go가 필요합니다. PC와 휴대폰을 같은 Wi-Fi에 연결하고, 나오는 QR 코드를 Expo Go로 찍습니다.
 
