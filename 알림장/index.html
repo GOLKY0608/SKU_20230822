@@ -1,0 +1,2455 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>알림장</title>
+    <meta name="description" content="알람과 할 일을 한 화면에서 관리하는 한국어 웹앱" />
+    <meta name="theme-color" content="#ebecee" />
+    <link rel="icon" href="mobile/assets/favicon.png" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" />
+    <style>
+      :root {
+        --bg: #ebecee;
+        --card: #fff;
+        --ink: #14161f;
+        --dim: #5a5f72;
+        --line: #e1e3e8;
+        --link: #1d3fbb;
+        --red: #d3200f;
+        --off: #8b90a3;
+        --num: 'Jua', 'Noto Sans KR', sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body {
+        margin: 0;
+        color-scheme: light;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.5 'Jua',
+          'Noto Sans KR',
+          sans-serif;
+        font-synthesis: none;
+        overflow-x: clip;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      ul {
+        margin: 0;
+        padding: 0;
+      }
+      ul {
+        list-style: none;
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        min-height: 44px;
+        border: 0;
+        background: none;
+        padding: 0 14px;
+        border-radius: 12px;
+        font-weight: 600;
+      }
+      :focus-visible {
+        outline: 3px solid #ffb400;
+        outline-offset: 2px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      svg.i {
+        width: 24px;
+        height: 24px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      .in {
+        max-width: 1040px;
+        margin: auto;
+        padding: 0 max(3vw, 14px);
+      }
+      .card {
+        background: var(--card);
+        border-radius: 20px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <style>
+      .bar {
+        display: flex;
+        align-items: center;
+        padding: 12px 0 6px;
+      }
+      .bar h1 {
+        font: 400 30px/1.05 var(--num);
+        margin-right: auto;
+      }
+      .bar button {
+        font-weight: 500;
+        padding: 0 10px;
+      }
+      .view {
+        padding-bottom: 190px;
+      }
+      #top {
+        text-align: center;
+        padding: 26px 0 34px;
+      }
+      #n1 {
+        font: 400 clamp(26px, 7.4vw, 48px)/1.16 var(--num);
+      }
+      #n2 {
+        color: var(--dim);
+        font-size: 17px;
+        margin-top: 8px;
+        font-weight: 500;
+      }
+      .grp {
+        margin-bottom: 14px;
+        padding: 2px 18px;
+      }
+      .grp header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        border-bottom: 1px solid var(--line);
+      }
+      .grp h2 {
+        font-size: 16px;
+        font-weight: 700;
+        margin-right: auto;
+      }
+      .grp header span {
+        font-size: 14px;
+        color: var(--dim);
+      }
+      .al {
+        display: flex;
+        align-items: center;
+        border-top: 1px solid var(--line);
+      }
+      .al:first-of-type {
+        border-top: 0;
+      }
+      .al .go {
+        flex: 1;
+        text-align: left;
+        font-size: 14px;
+        padding: 9px 0;
+        border-radius: 8px;
+        font-weight: 400;
+        display: block;
+      }
+      .al .go b {
+        display: block;
+        font: 400 34px/1.1 var(--num);
+        letter-spacing: 0.5px;
+      }
+      .al .go em {
+        font-style: normal;
+        color: var(--dim);
+        display: block;
+      }
+      .al.x .go b {
+        color: var(--off);
+      }
+      .wd span {
+        color: var(--dim);
+        margin-right: 5px;
+      }
+      .wd .y {
+        color: var(--link);
+        font-weight: 700;
+      }
+      .sw {
+        position: relative;
+        width: 56px;
+        height: 44px;
+        flex: none;
+        padding: 0;
+      }
+      .sw::before {
+        content: '';
+        position: absolute;
+        inset: 8px 2px;
+        border-radius: 14px;
+        background: var(--off);
+        transition: background 0.15s;
+      }
+      .sw::after {
+        content: '';
+        position: absolute;
+        left: 5px;
+        top: 11px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #fff;
+        transition: transform 0.15s;
+      }
+      .sw[aria-checked='true']::before {
+        background: #2f62ff;
+      }
+      .sw[aria-checked='true']::after {
+        transform: translateX(24px);
+      }
+      @media (min-width: 760px) {
+        #groups {
+          columns: 2;
+          column-gap: 14px;
+        }
+        .grp {
+          break-inside: avoid;
+        }
+      }
+    </style>
+    <div class="in">
+      <section id="v-al" class="view" aria-label="알람" hidden>
+        <div class="bar">
+          <h1>알람</h1>
+          <button class="test" type="button">소리 켜기</button>
+        </div>
+        <div id="top">
+          <div>
+            <p id="n1"></p>
+            <p id="n2"></p>
+          </div>
+        </div>
+        <div id="groups"></div>
+        <p class="foot"></p>
+      </section>
+
+      <style>
+        #tiles,
+        #cats {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 9px;
+        }
+        .tile {
+          text-align: left;
+          padding: 12px 13px;
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: 14px 4px;
+          align-items: end;
+          border-radius: 18px;
+          min-height: 92px;
+          background: var(--card);
+        }
+        .tile > :first-child {
+          grid-column: 1/-1;
+        }
+        .tile span {
+          font-size: 15px;
+          font-weight: 500;
+          line-height: 1.25;
+        }
+        .tile b {
+          font: 400 25px/1 var(--num);
+        }
+        .tile i {
+          width: 22px;
+          height: 22px;
+          border-radius: 7px 7px 7px 0;
+          background: var(--c);
+        }
+        .tile[aria-pressed='true'] {
+          background: #d3200f;
+          color: #fff;
+        }
+        .tile[aria-pressed='true'] i {
+          background: #fff;
+        }
+        #fold {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          width: 100%;
+          color: var(--dim);
+          font-size: 15px;
+          font-weight: 500;
+          padding: 0;
+        }
+        #fold::before,
+        #fold::after {
+          content: '';
+          flex: 1;
+          height: 1px;
+          background: #c4c7ce;
+        }
+        #newcat {
+          background: none;
+          border: 2px dashed #9a9fad;
+          color: var(--dim);
+        }
+        #q {
+          width: 100%;
+          height: 46px;
+          font-size: 16px;
+          border: 0;
+          border-radius: 14px;
+          background: var(--card);
+          padding: 0 14px;
+          margin-bottom: 10px;
+        }
+        .sec {
+          display: flex;
+          align-items: center;
+          font-size: 17px;
+          font-weight: 700;
+          min-height: 44px;
+          margin-top: 10px;
+        }
+        .sec button {
+          margin-left: auto;
+          font-weight: 500;
+          font-size: 15px;
+          padding: 0 4px;
+        }
+        .rows {
+          display: grid;
+          gap: 9px;
+          grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+          align-items: start;
+        }
+        .re {
+          display: grid;
+          grid-template-columns: 50px minmax(0, 1fr) 46px;
+          padding: 8px 4px 8px 6px;
+          align-items: start;
+        }
+        .ck {
+          width: 44px;
+          height: 44px;
+          padding: 0;
+          display: grid;
+          place-items: center;
+        }
+        .ck::before {
+          content: '';
+          width: 24px;
+          height: 24px;
+          border: 2.5px solid var(--c);
+          border-radius: 50%;
+          background: color-mix(in srgb, var(--c) 20%, #fff);
+        }
+        .ck[aria-checked='true']::before {
+          background: var(--c)
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E");
+        }
+        .re .go {
+          text-align: left;
+          font-weight: 400;
+          padding: 9px 0 4px;
+          min-height: 44px;
+          border-radius: 8px;
+        }
+        .re .go b {
+          display: block;
+          font-size: 18px;
+          font-weight: 600;
+          line-height: 1.4;
+        }
+        .re .go span {
+          display: block;
+          color: var(--dim);
+          font-size: 15px;
+        }
+        .re .go .late {
+          color: var(--red);
+          font-weight: 600;
+        }
+        .re.dn .go b {
+          text-decoration: line-through;
+          color: var(--dim);
+        }
+        .star {
+          padding: 0;
+          width: 44px;
+          color: var(--off);
+        }
+        .star[aria-pressed='true'] {
+          color: #e09b00;
+        }
+        .star[aria-pressed='true'] svg {
+          fill: currentColor;
+        }
+        .sub {
+          grid-column: 2/4;
+        }
+        .sub label {
+          display: flex;
+          gap: 10px;
+          align-items: center;
+          min-height: 40px;
+          cursor: pointer;
+        }
+        .sub input,
+        .set input[type='checkbox'] {
+          width: 20px;
+          height: 20px;
+          accent-color: #2f62ff;
+          flex: none;
+        }
+        .sub :checked + span {
+          text-decoration: line-through;
+          color: var(--dim);
+        }
+        .sub a {
+          display: inline-flex;
+          align-items: center;
+          min-height: 40px;
+          color: var(--link);
+          font-weight: 600;
+          font-size: 15px;
+          text-decoration: none;
+        }
+        .none {
+          padding: 10px 20px;
+          font-size: 14px;
+        }
+        .none b {
+          display: block;
+          font-size: 16px;
+        }
+        .foot {
+          color: var(--dim);
+          font-size: 14px;
+          margin-top: 18px;
+        }
+      </style>
+      <section id="v-re" class="view" aria-label="리마인더">
+        <div class="bar">
+          <h1>리마인더</h1>
+          <button id="find" type="button" aria-expanded="false" aria-label="검색">
+            <svg class="i" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16 16l5 5" />
+            </svg>
+          </button>
+        </div>
+        <input id="q" type="search" placeholder="리마인더 검색" aria-label="리마인더 검색" hidden />
+        <div id="tiles"></div>
+        <button id="fold" type="button">카테고리</button>
+        <div id="cats"></div>
+        <div id="rlist"></div>
+        <p class="foot"></p>
+      </section>
+    </div>
+
+    <style>
+      #dock {
+        position: fixed;
+        inset: auto 0 0;
+        padding: 26px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+        display: grid;
+        gap: 8px;
+        justify-items: center;
+        z-index: 3;
+        pointer-events: none;
+        background: linear-gradient(transparent, var(--bg) 55%);
+      }
+      #dock > * {
+        pointer-events: auto;
+      }
+      #quick {
+        display: flex;
+        width: min(480px, 100%);
+        background: var(--card);
+        border-radius: 27px;
+        padding: 5px;
+        box-shadow: 0 4px 18px #0005;
+      }
+      #quick input {
+        flex: 1;
+        border: 0;
+        background: none;
+        font-size: 16px;
+        padding: 0 8px 0 16px;
+        outline-offset: -2px;
+        border-radius: 22px;
+      }
+      #quick #qs {
+        background: #d3200f;
+        color: #fff;
+        border-radius: 22px;
+        padding: 0 18px;
+      }
+      .nav {
+        display: flex;
+        gap: 8px;
+      }
+      #tabs {
+        display: flex;
+        background: #0b1440;
+        border-radius: 28px;
+        padding: 5px;
+        box-shadow: 0 4px 18px #0005;
+      }
+      #tabs button {
+        color: #c9d2ff;
+        display: flex;
+        gap: 7px;
+        align-items: center;
+        border-radius: 23px;
+        min-height: 46px;
+        padding: 0 18px;
+      }
+      #tabs [aria-pressed='true'] {
+        background: #fff;
+        color: #14161f;
+      }
+      #plus {
+        background: #d3200f;
+        color: #fff;
+        border-radius: 28px;
+        width: 56px;
+        height: 56px;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        box-shadow: 0 4px 18px #0005;
+      }
+    </style>
+    <div id="dock">
+      <div id="pk" role="group" aria-label="선택한 항목" hidden>
+        <b id="pk-n"></b><button type="button" id="pk-all">전체 선택</button
+        ><button type="button" id="pk-no">취소</button><button type="button" id="pk-del">삭제</button>
+      </div>
+      <form id="quick">
+        <input
+          id="qt"
+          placeholder="리마인더 추가"
+          aria-label="리마인더 추가"
+          maxlength="100"
+          autocomplete="off"
+        /><button type="button" id="qd">자세히</button><button id="qs">추가</button>
+      </form>
+      <div class="nav">
+        <div id="tabs" role="group" aria-label="화면">
+          <button type="button" data-v="re">
+            <svg class="i" viewBox="0 0 24 24">
+              <path d="M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2" /></svg
+            >리마인더
+          </button>
+          <button type="button" data-v="al">
+            <svg class="i" viewBox="0 0 24 24">
+              <circle cx="12" cy="13" r="7.5" />
+              <path d="M12 9v4l3 2M3 6l3-3M21 6l-3-3" /></svg
+            >알람
+          </button>
+        </div>
+        <button id="plus" type="button" aria-label="알람 추가" hidden>
+          <svg class="i" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <style>
+      dialog.ed {
+        border: 0;
+        padding: 0;
+        background: var(--card);
+        color: var(--ink);
+        width: min(520px, 100%);
+        max-width: 100%;
+        max-height: 96%;
+        border-radius: 22px 22px 0 0;
+        margin: auto auto 0;
+      }
+      dialog::backdrop {
+        background: #050a24b8;
+      }
+      @media (min-width: 680px) {
+        dialog.ed {
+          margin: auto;
+          border-radius: 22px;
+        }
+      }
+      .ed form {
+        display: grid;
+        gap: 14px;
+        padding: 18px 18px 0;
+      }
+      .ed h2 {
+        font: 400 25px/1.1 var(--num);
+      }
+      .ed input:not([type='checkbox'], [type='radio']),
+      .ed textarea,
+      .ed select {
+        width: 100%;
+        min-height: 46px;
+        font-size: 16px;
+        border: 1px solid var(--off);
+        border-radius: 12px;
+        background: var(--card);
+        padding: 9px 12px;
+      }
+      .ed label.f {
+        display: grid;
+        gap: 4px;
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .ed label.f > * {
+        font-weight: 400;
+      }
+      .two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .set {
+        border-top: 1px solid var(--line);
+        padding-top: 10px;
+        display: grid;
+        gap: 8px;
+      }
+      .set > label:first-child {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 600;
+        min-height: 44px;
+        cursor: pointer;
+      }
+      .err {
+        color: var(--red);
+        font-weight: 600;
+        font-size: 15px;
+      }
+      .end {
+        display: flex;
+        gap: 8px;
+        position: sticky;
+        bottom: 0;
+        background: var(--card);
+        padding: 10px 0 calc(14px + env(safe-area-inset-bottom, 0px));
+      }
+      .end {
+        justify-content: flex-end;
+      }
+      .end .del {
+        color: var(--red);
+        margin-right: auto;
+      }
+      .end .ok {
+        background: #d3200f;
+        color: #fff;
+        padding: 0 28px;
+        min-height: 48px;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .chips label,
+      .chips button {
+        display: inline-flex;
+        align-items: center;
+        min-height: 42px;
+        padding: 0 13px;
+        border: 1px solid var(--off);
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .chips input,
+      #days input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .chips label:has(:checked) {
+        background: #1d3fbb;
+        border-color: #1d3fbb;
+        color: #fff;
+      }
+      .chips label:has(:focus-visible),
+      #days label:has(:focus-visible) {
+        outline: 3px solid #ffb400;
+        outline-offset: 2px;
+      }
+      #wheel {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        position: relative;
+        font: 400 42px/56px var(--num);
+      }
+      #wheel::before {
+        content: '';
+        position: absolute;
+        inset: 56px 0;
+        border-radius: 14px;
+        background: #eaeefc;
+      }
+      .col {
+        height: 168px;
+        width: 96px;
+        overflow-y: auto;
+        scroll-snap-type: y mandatory;
+        scrollbar-width: none;
+        text-align: center;
+        position: relative;
+        border-radius: 12px;
+      }
+      .col::-webkit-scrollbar {
+        display: none;
+      }
+      .col div {
+        height: 56px;
+        scroll-snap-align: center;
+        cursor: pointer;
+        opacity: 0.35;
+      }
+      .col div.on {
+        opacity: 1;
+      }
+      .col::before,
+      .col::after {
+        content: '';
+        display: block;
+        height: 56px;
+      }
+      #wheel > span {
+        position: relative;
+      }
+      #days {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 4px;
+        max-width: 420px;
+        width: 100%;
+        margin: auto;
+      }
+      #days label {
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        font-weight: 600;
+        cursor: pointer;
+        border: 2px solid transparent;
+      }
+      #days label:first-child {
+        color: var(--red);
+      }
+      #days label:last-child {
+        color: var(--link);
+      }
+      #days label:has(:checked) {
+        border-color: #2f62ff;
+        background: #eaeefc;
+      }
+      #a-when {
+        font-weight: 600;
+        text-align: center;
+      }
+      #xd {
+        margin: auto;
+        width: min(340px, calc(100% - 32px));
+        border-radius: 22px;
+      }
+      #pk {
+        display: flex;
+        align-items: center;
+        width: min(480px, 100%);
+        background: #0b1440;
+        color: #fff;
+        border-radius: 28px;
+        padding: 5px 5px 5px 18px;
+        box-shadow: 0 4px 18px #0005;
+      }
+      #pk b {
+        margin-right: auto;
+        white-space: nowrap;
+      }
+      #pk button {
+        padding: 0 11px;
+        white-space: nowrap;
+      }
+      #pk #pk-del {
+        background: #d3200f;
+        border-radius: 23px;
+        padding: 0 18px;
+      }
+      .picking #quick,
+      .picking .nav {
+        display: none;
+      }
+      .picking .sw,
+      .picking .ck,
+      .picking .star,
+      .picking .sub {
+        pointer-events: none;
+      }
+      .sel {
+        background: #dfe7ff;
+        outline: 2px solid #2f62ff;
+        outline-offset: -2px;
+      }
+      .al.sel {
+        margin: 0 -12px;
+        padding: 0 12px;
+        border-radius: 14px;
+      }
+      .al,
+      .re {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+      }
+      #r-col i {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--c);
+        margin-right: 7px;
+        box-shadow: 0 0 0 2px #fff;
+      }
+      #r-list {
+        display: grid;
+        gap: 6px;
+      }
+      #r-list div {
+        display: flex;
+        gap: 4px;
+      }
+      #r-list button {
+        flex: none;
+        color: var(--red);
+      }
+    </style>
+    <dialog class="ed" id="ad" aria-labelledby="a-h">
+      <form id="af" novalidate>
+        <h2 id="a-h">알람 추가</h2>
+        <div id="wheel">
+          <div class="col" id="w-h" tabindex="0" role="spinbutton" aria-label="시"></div>
+          <span>:</span>
+          <div class="col" id="w-m" tabindex="0" role="spinbutton" aria-label="분"></div>
+        </div>
+        <p id="a-when" aria-live="polite"></p>
+        <div id="days" role="group" aria-label="반복 요일"></div>
+        <label class="f">날짜 지정 (한 번만 울릴 때)<input type="date" id="a-date" /></label>
+        <div class="two">
+          <label class="f">알람 이름<input id="a-name" maxlength="40" autocomplete="off" /></label
+          ><label class="f"
+            >그룹<input
+              id="a-grp"
+              maxlength="20"
+              list="grps"
+              placeholder="예: 기상 알람"
+              autocomplete="off" /><datalist id="grps"></datalist
+          ></label>
+        </div>
+        <div class="two">
+          <label class="f">알람음<select id="a-snd"></select></label
+          ><label class="f"
+            >진동<select id="a-vib">
+              <option value="1">켜기</option>
+              <option value="">끄기</option>
+            </select></label
+          >
+        </div>
+        <div class="set">
+          <label>다시 울림<input type="checkbox" id="a-snz" /></label>
+          <div class="two" id="a-snzs">
+            <label class="f"
+              >간격<select id="a-gap">
+                <option value="5">5분</option>
+                <option value="10">10분</option>
+                <option value="15">15분</option>
+                <option value="30">30분</option>
+              </select></label
+            ><label class="f"
+              >횟수<select id="a-max">
+                <option value="3">3회</option>
+                <option value="5">5회</option>
+                <option value="0">계속 반복</option>
+              </select></label
+            >
+          </div>
+        </div>
+        <div class="set" id="a-skb">
+          <label><span id="a-skt"></span><input type="checkbox" id="a-skip" /></label>
+        </div>
+        <p class="err" id="a-err" role="alert"></p>
+        <div class="end">
+          <button type="button" class="del" id="a-del">삭제</button
+          ><button type="button" class="no">취소</button><button class="ok">저장</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="ed" id="rd" aria-labelledby="r-h">
+      <form id="rf" novalidate>
+        <h2 id="r-h">리마인더 추가</h2>
+        <label class="f">제목<input id="r-title" maxlength="100" autocomplete="off" /></label>
+        <div style="display: grid; gap: 4px">
+          <span style="font-size: 15px; font-weight: 600">색</span>
+          <div class="chips" id="r-col" role="radiogroup" aria-label="색"></div>
+        </div>
+        <div class="set">
+          <label>시간 알림<input type="checkbox" id="r-on" /></label>
+          <div id="r-time" style="display: grid; gap: 10px">
+            <div class="chips" id="r-quick"></div>
+            <div class="two">
+              <label class="f">날짜<input type="date" id="r-date" /></label
+              ><label class="f">시각<input type="time" id="r-clock" /></label>
+            </div>
+            <div class="two">
+              <label class="f"
+                >반복<select id="r-rep">
+                  <option value="">반복 안 함</option>
+                  <option value="d">매일</option>
+                  <option value="w">매주</option>
+                  <option value="m">매월</option>
+                  <option value="y">매년</option>
+                </select></label
+              ><label class="f"
+                >하루 종일<select id="r-all">
+                  <option value="">아니요</option>
+                  <option value="1">예 (09:00에 알림)</option>
+                </select></label
+              >
+            </div>
+            <div role="group" aria-label="알림 시점" class="chips" id="r-leads"></div>
+          </div>
+        </div>
+        <div class="set">
+          <b>체크리스트</b>
+          <div id="r-list"></div>
+          <div class="chips"><button type="button" id="r-add">항목 추가</button></div>
+        </div>
+        <div class="two">
+          <label class="f">카테고리<select id="r-cat"></select></label
+          ><label class="f"
+            >중요<select id="r-star">
+              <option value="">보통</option>
+              <option value="1">중요</option>
+            </select></label
+          >
+        </div>
+        <label class="f">메모<textarea id="r-memo" rows="2" maxlength="1000"></textarea></label>
+        <p class="err" id="r-err" role="alert"></p>
+        <div class="end">
+          <button type="button" class="del" id="r-del">삭제</button
+          ><button type="button" class="no">취소</button><button class="ok">저장</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="ed" id="xd" aria-labelledby="x-h">
+      <form id="xf" novalidate>
+        <h2 id="x-h"></h2>
+        <p id="x-t"></p>
+        <div class="end"><button type="button" class="no">취소</button><button class="ok">삭제</button></div>
+      </form>
+    </dialog>
+
+    <dialog class="ed" id="cd" aria-labelledby="c-h">
+      <form id="cf" novalidate>
+        <h2 id="c-h">카테고리 추가</h2>
+        <label class="f">이름<input id="c-name" maxlength="16" autocomplete="off" /></label>
+        <div class="chips" id="c-col" role="group" aria-label="색"></div>
+        <p class="err" id="c-err" role="alert"></p>
+        <div class="end">
+          <button type="button" class="no" style="margin-left: auto">취소</button
+          ><button class="ok">저장</button>
+        </div>
+      </form>
+    </dialog>
+
+    <style>
+      #full {
+        border: 0;
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        background: #d3200f;
+        color: #fff;
+        padding: 0;
+        text-align: center;
+      }
+      #full[open] {
+        display: grid;
+        grid-template-rows: 1fr auto;
+        justify-items: center;
+      }
+      #full div {
+        align-self: center;
+        padding: 20px;
+      }
+      #f-t {
+        font: 400 clamp(96px, 30vw, 190px)/1 var(--num);
+      }
+      #f-n {
+        font-size: 26px;
+        font-weight: 700;
+      }
+      #f-d {
+        font-size: 18px;
+      }
+      #full footer {
+        display: grid;
+        gap: 12px;
+        width: min(420px, 100%);
+        padding: 0 24px calc(48px + env(safe-area-inset-bottom, 0px));
+      }
+      #full button {
+        min-height: 64px;
+        font-size: 20px;
+        border-radius: 32px;
+        border: 2px solid #fff;
+        color: #fff;
+      }
+      #f-off {
+        background: #fff;
+        color: #a81608 !important;
+      }
+      #rings {
+        position: fixed;
+        inset: 10px 10px auto;
+        margin: auto;
+        max-width: 480px;
+        display: grid;
+        gap: 8px;
+        z-index: 9;
+        max-height: 80%;
+        overflow: auto;
+      }
+      .ring {
+        background: #fff;
+        color: #14161f;
+        border-radius: 18px;
+        padding: 14px 16px 6px;
+        border: 1px solid #c4c7ce;
+        animation: drop 0.3s ease-out;
+      }
+      .ring small {
+        font-size: 14px;
+        color: #565b6e;
+      }
+      .ring b {
+        display: block;
+        font-size: 19px;
+        line-height: 1.35;
+      }
+      .ring p {
+        font-size: 15px;
+        color: #474c5e;
+      }
+      .ring div {
+        display: flex;
+        flex-wrap: wrap;
+        margin: 2px -10px 0;
+      }
+      .ring button {
+        color: #1d3fbb;
+        padding: 0 10px;
+      }
+      @keyframes drop {
+        from {
+          transform: translateY(-40px);
+          opacity: 0;
+        }
+      }
+      #toast {
+        position: fixed;
+        inset: auto 16px 150px;
+        margin: auto;
+        width: fit-content;
+        max-width: calc(100% - 32px);
+        background: #14161f;
+        color: #fff;
+        border-radius: 14px;
+        padding: 4px 8px 4px 16px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 48px;
+        z-index: 8;
+        box-shadow: 0 4px 18px #0008;
+      }
+      #toast button {
+        color: #ffc53d;
+        flex: none;
+      }
+    </style>
+    <dialog id="full" role="alertdialog" aria-labelledby="f-n">
+      <div>
+        <p id="f-d"></p>
+        <p id="f-t"></p>
+        <p id="f-n"></p>
+      </div>
+      <footer>
+        <button type="button" id="f-later"></button><button type="button" id="f-off">해제</button>
+      </footer>
+    </dialog>
+    <div id="rings" aria-live="assertive"></div>
+    <div id="toast" role="status" hidden>
+      <span id="to-t"></span><button type="button" id="to-u">되돌리기</button>
+    </div>
+
+    <script>
+      {
+        const $ = (i) => document.getElementById(i),
+          MIN = 60000,
+          WD = '일월화수목금토',
+          MY = '내 리마인더';
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt() + ';');
+        const p2 = (n) => String(n).padStart(2, '0'),
+          ymd = (d) => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()),
+          hm = (d) => p2(d.getHours()) + ':' + p2(d.getMinutes());
+        const dstr = (d) => `${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;
+        const days = (d) => {
+          const a = new Date();
+          return Math.round(
+            (Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) -
+              Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) /
+              864e5,
+          );
+        };
+        const span = (ms) => {
+          const m = Math.max(1, Math.ceil(ms / MIN)),
+            h = Math.floor(m / 60);
+          return m < 60
+            ? m + '분'
+            : h < 24
+              ? h + '시간' + (m % 60 ? ' ' + (m % 60) + '분' : '')
+              : Math.floor(h / 24) + '일' + (h % 24 ? ' ' + (h % 24) + '시간' : '');
+        };
+        const ls = (k, v) => {
+          try {
+            return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v);
+          } catch {
+            return null;
+          }
+        };
+        const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        const COL = ['#7c5cff', '#d3200f', '#0f86d8', '#0a8f7a', '#d97800', '#c2388f'];
+        const RC = { r: ['빨간색', '#e0301e'], y: ['노란색', '#f0b000'], b: ['파란색', '#2f62ff'] };
+        const LEADS = [
+          [0, '정시'],
+          [10, '10분 전'],
+          [60, '1시간 전'],
+          [180, '3시간 전'],
+          [1440, '1일 전'],
+          [4320, '3일 전'],
+          [10080, '7일 전'],
+          [43200, '30일 전'],
+        ];
+        const REP = { d: '매일', w: '매주', m: '매월', y: '매년' },
+          leadName = (l) => LEADS.find((x) => x[0] === l)?.[1] || l + '분 전';
+
+        /* ---------- 저장 ---------- */
+        let items = new Map(),
+          ready = false;
+        const say = (t) =>
+          document
+            .querySelectorAll('.foot')
+            .forEach(
+              (e) =>
+                (e.textContent =
+                  '이 화면이 열려 있을 때만 울립니다. 다른 앱으로 옮기거나 화면이 꺼지면 울리지 않을 수 있습니다. ' +
+                  t),
+            );
+        const saveLocal = () => ls('alimjang', JSON.stringify([...items.values()]));
+        function put(i) {
+          items.set(i.id, i);
+          saveLocal();
+          render();
+        }
+        function del(id) {
+          items.delete(id);
+          rings = rings.filter((r) => r.id !== id);
+          saveLocal();
+          render();
+        }
+        const okAt = (s) => typeof s === 'string' && !isNaN(new Date(s));
+        /* 이전 판의 마감·리마인더·D-day(due·once·dday)는 리마인더로 읽습니다. */
+        function norm(id, b) {
+          if (!b) return null;
+          if (b.type === 'cats')
+            return {
+              id,
+              type: 'cats',
+              list: (Array.isArray(b.list) ? b.list : [])
+                .filter((c) => c?.n)
+                .map((c) => ({ n: String(c.n), c: Math.abs(c.c | 0) % COL.length })),
+            };
+          if (b.type === 'alarm')
+            return /^\d\d:\d\d$/.test(b.time)
+              ? {
+                  id,
+                  type: 'alarm',
+                  time: b.time,
+                  days: Array.isArray(b.days) ? b.days : [],
+                  date: b.date || '',
+                  on: !!b.on,
+                  name: String(b.name || ''),
+                  grp: String(b.grp || ''),
+                  snd: b.snd || 'bell',
+                  vib: !!b.vib,
+                  snz: !!b.snz,
+                  gap: +b.gap || 5,
+                  max: +b.max || 0,
+                  skip: b.skip || '',
+                  last: +b.last || 0,
+                  z: +b.z || 0,
+                  zn: +b.zn || 0,
+                }
+              : null;
+          if (!['rem', 'due', 'once', 'dday'].includes(b.type) || (b.at && !okAt(b.at))) return null;
+          return {
+            id,
+            type: 'rem',
+            title: String(b.title || ''),
+            memo: String(b.memo || ''),
+            at: b.at || '',
+            allday: !!b.allday || b.type === 'dday',
+            rep: REP[b.rep] ? b.rep : '',
+            dom: +b.dom || 0,
+            leads: Array.isArray(b.leads) ? b.leads : [0],
+            fired: Array.isArray(b.fired) ? b.fired : [],
+            snooze: +b.snooze || 0,
+            list: (Array.isArray(b.list) ? b.list : []).map((x) => ({ t: String(x?.t || ''), d: !!x?.d })),
+            cat: String(b.cat || MY),
+            star: !!b.star,
+            color: RC[b.color] ? b.color : 'b',
+            done: !!b.done,
+            doneAt: +b.doneAt || 0,
+            created: +b.created || 0,
+          };
+        }
+        const load = (a) => new Map(a.map(([id, b]) => [id, norm(id, b)]).filter(([, b]) => b));
+        function boot() {
+          let a = [];
+          try {
+            a = JSON.parse(ls('alimjang')) || [];
+          } catch {}
+          items = load(a.filter((x) => x?.id).map((x) => [x.id, x]));
+          ready = true;
+          say('내용은 이 브라우저에만 저장됩니다.');
+          render();
+        }
+
+        /* ---------- 소리 ---------- */
+        let ac = null;
+        const SND = {
+          bell: [
+            '종소리',
+            [
+              [880, 0],
+              [1108.7, 0.18],
+              [1318.5, 0.36],
+              [1108.7, 0.7],
+              [1318.5, 0.88],
+            ],
+            'triangle',
+            0.6,
+            2400,
+          ],
+          beep: [
+            '전자음',
+            [
+              [1568, 0],
+              [1568, 0.16],
+              [1568, 0.32],
+              [1568, 0.48],
+            ],
+            'square',
+            0.1,
+            1000,
+          ],
+          calm: [
+            '잔잔한 음',
+            [
+              [392, 0],
+              [493.9, 0.5],
+              [587.3, 1],
+              [784, 1.5],
+            ],
+            'sine',
+            1.4,
+            3600,
+          ],
+          rise: [
+            '경쾌한 음',
+            [
+              [523, 0],
+              [659, 0.12],
+              [784, 0.24],
+              [1047, 0.36],
+              [784, 0.6],
+              [1047, 0.72],
+            ],
+            'triangle',
+            0.25,
+            1500,
+          ],
+        };
+        function unlock() {
+          try {
+            ac ??= new (self.AudioContext || self.webkitAudioContext)();
+            if (ac.state !== 'running') ac.resume().then(sndLabel, () => {});
+          } catch {}
+          sndLabel();
+        }
+        const sndLabel = () =>
+          document
+            .querySelectorAll('.test')
+            .forEach((e) => (e.textContent = ac?.state === 'running' ? '시험 울리기' : '소리 켜기'));
+        addEventListener('pointerup', unlock, true);
+        addEventListener('keydown', unlock, true);
+        function play(k, vib) {
+          if (vib)
+            try {
+              navigator.vibrate?.([400, 200, 400]);
+            } catch {}
+          if (ac?.state !== 'running') return;
+          const [, ns, w, len] = SND[k] || SND.bell,
+            v = w === 'square' ? 0.12 : 0.35;
+          for (const [f, t] of ns) {
+            const o = ac.createOscillator(),
+              g = ac.createGain(),
+              s = ac.currentTime + t;
+            o.type = w;
+            o.frequency.value = f;
+            g.gain.setValueAtTime(0.0001, s);
+            g.gain.exponentialRampToValueAtTime(v, s + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, s + len);
+            o.connect(g).connect(ac.destination);
+            o.start(s);
+            o.stop(s + len + 0.05);
+          }
+        }
+        let loop = 0;
+        const hush = () => {
+          clearInterval(loop);
+          loop = 0;
+        };
+        function ringOn(k, vib, ms) {
+          hush();
+          const end = Date.now() + ms;
+          play(k, vib);
+          loop = setInterval(() => (Date.now() > end ? hush() : play(k, vib)), (SND[k] || SND.bell)[4]);
+        }
+
+        /* ---------- 알람 시각 ---------- */
+        function nextA(a, from) {
+          const [h, m] = a.time.split(':').map(Number);
+          if (!a.days.length) {
+            if (!a.date) return null;
+            const d = new Date(a.date + 'T' + a.time);
+            return +d > from ? d : null;
+          }
+          for (let k = 0; k < 15; k++) {
+            const d = new Date(from);
+            d.setDate(d.getDate() + k);
+            d.setHours(h, m, 0, 0);
+            if (+d > from && a.days.includes(d.getDay()) && ymd(d) !== a.skip) return d;
+          }
+          return null;
+        }
+        const soon = (t) => {
+          const d = new Date(),
+            [h, m] = t.split(':');
+          d.setHours(h, m, 0, 0);
+          if (+d <= Date.now()) d.setDate(d.getDate() + 1);
+          return ymd(d);
+        };
+        const isOn = (a) => a.on || a.z > 0,
+          upcoming = (a) => Math.min(a.z || Infinity, a.on ? +(nextA(a, Date.now()) || Infinity) : Infinity);
+        const alarms = () =>
+          [...items.values()]
+            .filter((i) => i.type === 'alarm')
+            .sort((a, b) => a.time.localeCompare(b.time) || a.id.localeCompare(b.id));
+        function toggleA(a) {
+          const now = Date.now();
+          if (isOn(a)) put({ ...a, on: false, z: 0, zn: 0 });
+          else {
+            const n = { ...a, on: true, last: now, z: 0, zn: 0, skip: '' };
+            if (!n.days.length && !(n.date && +new Date(n.date + 'T' + n.time) > now)) n.date = soon(n.time);
+            put(n);
+            toast(span(upcoming(n) - now) + ' 후에 알람이 울립니다.', null, 2000);
+          }
+        }
+
+        /* ---------- 울림 ---------- */
+        let rings = [],
+          fullQ = [],
+          fullEnd = 0;
+        const rung = new Set();
+        const at = (i) => new Date(i.at),
+          alerts = (i) => {
+            const a = i.at
+              ? i.leads
+                  .map((l) => ({ key: i.at + '|' + l, t: +at(i) - l * MIN, l }))
+                  .filter((x) => !i.fired.includes(x.key))
+              : [];
+            if (i.snooze) a.push({ key: 'z' + i.snooze, t: i.snooze, l: -1 });
+            return a;
+          };
+        function occ(i, k) {
+          const d = at(i);
+          if (i.rep === 'd') d.setDate(d.getDate() + k);
+          else if (i.rep === 'w') d.setDate(d.getDate() + 7 * k);
+          else {
+            const n = i.dom || d.getDate();
+            d.setDate(1);
+            d.setMonth(d.getMonth() + (i.rep === 'm' ? k : 12 * k));
+            d.setDate(Math.min(n, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+          }
+          return d;
+        }
+        const moveTo = (i, d) => {
+          const s = ymd(d) + 'T' + hm(d),
+            now = Date.now();
+          return {
+            ...i,
+            at: s,
+            snooze: 0,
+            fired: i.leads.filter((l) => +d - l * MIN <= now).map((l) => s + '|' + l),
+          };
+        };
+        function check() {
+          if (!ready) return;
+          const now = Date.now();
+          for (const a of alarms()) {
+            if (!isOn(a) || fullQ.some((x) => x.id === a.id)) continue;
+            const o = a.on ? nextA(a, a.last) : null,
+              fresh = o && +o <= now,
+              t = fresh ? +o : a.z && a.z <= now ? a.z : 0;
+            if (!t || rung.has(a.id + t)) continue;
+            rung.add(a.id + t);
+            const n = { ...a, last: now, z: 0, zn: fresh ? 0 : a.zn };
+            if (fresh) {
+              if (!a.days.length) n.on = false;
+              if (n.skip && n.skip < ymd(new Date())) n.skip = '';
+            }
+            put(n);
+            if (now - t > 90000)
+              banner({
+                id: a.id,
+                title: a.name || '알람',
+                head: '놓친 알람',
+                sub: dstr(new Date(t)) + ' ' + hm(new Date(t)),
+              });
+            else {
+              fullQ.push({ id: a.id, a: n });
+              if (fullQ.length === 1) showFull();
+            }
+          }
+          for (const i of [...items.values()]) {
+            if (i.type !== 'rem' || i.done || (!i.at && !i.snooze)) continue;
+            const hit = alerts(i).filter((x) => x.t <= now && !rung.has(i.id + x.key));
+            if (hit.length) {
+              hit.forEach((x) => rung.add(i.id + x.key));
+              const x = hit.sort((p, q) => q.t - p.t)[0],
+                miss = now - x.t > 90000;
+              put({
+                ...i,
+                fired: [...i.fired, ...hit.filter((y) => y.l >= 0).map((y) => y.key)],
+                snooze: hit.some((y) => y.l < 0) ? 0 : i.snooze,
+              });
+              banner({
+                id: i.id,
+                rem: 1,
+                title: i.title,
+                memo: i.memo,
+                head: miss
+                  ? '놓친 리마인더'
+                  : x.l > 0
+                    ? leadName(x.l).replace(' 전', '') + ' 남았습니다'
+                    : x.l < 0
+                      ? '다시 알림'
+                      : '리마인더',
+                sub: when(i),
+              });
+              if (!miss && !fullQ.length) ringOn('bell', 1, 20000);
+            } else if (i.rep && i.at) {
+              let k = 1;
+              while (k < 6000 && +occ(i, k) <= now) k++;
+              const n = occ(i, k),
+                far = Math.max(...i.leads, 0) * MIN;
+              if (+n - far <= now && +at(i) <= now) put(moveTo(i, n));
+              else if (k > 1) put(moveTo(i, occ(i, k - 1)));
+            }
+          }
+          if (fullQ.length && now > fullEnd) closeFull('auto');
+        }
+        const canZ = (a) => a.snz && (!a.max || a.zn < a.max);
+        function showFull() {
+          const a = fullQ[0].a,
+            d = new Date();
+          fullEnd = Date.now() + 60000;
+          $('f-t').textContent = hm(d);
+          $('f-d').textContent = dstr(d);
+          $('f-n').textContent = a.name || '알람';
+          $('f-later').hidden = !canZ(a);
+          $('f-later').textContent = `${a.gap}분 후 다시 울림${a.max ? ` (${a.max - a.zn}회 남음)` : ''}`;
+          if (!$('full').open) $('full').showModal();
+          $('f-off').focus();
+          ringOn(a.snd, a.vib, 60000);
+          title();
+        }
+        function closeFull(how) {
+          const { id, a } = fullQ.shift();
+          hush();
+          const i = items.get(id);
+          if (i && how !== 'off' && canZ(a)) {
+            put({ ...i, z: Date.now() + a.gap * MIN, zn: a.zn + 1 });
+            toast(a.gap + '분 후에 다시 울립니다.');
+          } else if (i && how === 'off') put({ ...i, z: 0, zn: 0 });
+          else if (how === 'auto') banner({ id, title: a.name || '알람', head: '놓친 알람', sub: a.time });
+          if (fullQ.length) showFull();
+          else {
+            $('full').close();
+            title();
+          }
+        }
+        $('f-off').onclick = () => closeFull('off');
+        $('f-later').onclick = () => closeFull('later');
+        $('full').oncancel = (e) => e.preventDefault();
+        document.querySelectorAll('.test').forEach(
+          (b) =>
+            (b.onclick = () => {
+              unlock();
+              if (fullQ.length) return;
+              fullQ = [
+                { id: 'test', a: { name: '시험 알람입니다', time: hm(new Date()), snd: 'bell', vib: 1 } },
+              ];
+              setTimeout(showFull, 150);
+            }),
+        );
+        function banner(r) {
+          rings = [r, ...rings.filter((x) => x.id !== r.id)];
+          drawRings();
+        }
+        const title = () =>
+          (document.title = fullQ.length
+            ? '알람이 울립니다'
+            : rings.length
+              ? `(${rings.length}) ${rings[0].title}`
+              : '알림장');
+        let ringHtml = '';
+        function drawRings() {
+          const h = rings
+            .map(
+              (r) =>
+                `<div class="ring" data-id="${esc(r.id)}"><small>${esc(r.head)}</small><b>${esc(r.title)}</b><p>${esc(r.sub)}${r.memo ? '<br>' + esc(r.memo) : ''}</p><div>${r.rem ? '<button data-r="done">완료</button><button data-r="later">10분 후 다시</button>' : ''}<button data-r="ok">닫기</button></div></div>`,
+            )
+            .join('');
+          if (h !== ringHtml) $('rings').innerHTML = ringHtml = h;
+          title();
+          const host = document.querySelector('dialog.ed[open]') || document.body;
+          for (const e of [$('rings'), $('toast')]) if (e.parentNode !== host) host.append(e);
+        }
+        $('rings').onclick = (e) => {
+          const b = e.target.closest('[data-r]');
+          if (!b) return;
+          const id = b.closest('.ring').dataset.id,
+            i = items.get(id);
+          rings = rings.filter((r) => r.id !== id);
+          if (!fullQ.length) hush();
+          drawRings();
+          if (i?.type !== 'rem') return;
+          if (b.dataset.r === 'later') {
+            put({ ...i, snooze: Date.now() + 10 * MIN });
+            toast('10분 후에 다시 알려 드립니다.');
+          } else if (b.dataset.r === 'done') finish(i);
+        };
+        let tt = 0,
+          undo = null;
+        function toast(t, u, ms = 5000) {
+          $('to-t').textContent = t;
+          undo = u;
+          $('to-u').hidden = !u;
+          $('toast').hidden = false;
+          drawRings();
+          clearTimeout(tt);
+          tt = setTimeout(() => ($('toast').hidden = true), ms);
+        }
+        $('to-u').onclick = () => {
+          $('toast').hidden = true;
+          undo?.();
+        };
+
+        /* ---------- 알람 화면 ---------- */
+        let view = 're',
+          today = '',
+          minute = '';
+        function heroA() {
+          const n = new Date();
+          let t = Infinity,
+            z = 0;
+          for (const a of alarms()) {
+            const u = upcoming(a);
+            if (u < t) {
+              t = u;
+              z = u === a.z;
+            }
+          }
+          const d = new Date(t),
+            yes = t < Infinity;
+          const s =
+            !ready && !items.size
+              ? '불러오는 중입니다'
+              : yes
+                ? `${span(t - n)} 후에 알람이 ${z ? '다시 ' : ''}울립니다`
+                : alarms().length
+                  ? '모든 알람이 꺼져 있습니다'
+                  : '설정된 알람이 없습니다';
+          if ($('n1').textContent !== s) $('n1').textContent = s;
+          $('n2').textContent = yes ? dstr(d) + ' ' + hm(d) : '';
+        }
+        function alarmSub(a) {
+          if (a.z) return `${hm(new Date(a.z))}에 다시 울림`;
+          if (a.days.length)
+            return `<span class="wd">${[...WD].map((w, k) => `<span class="${a.days.includes(k) ? 'y' : ''}">${w}</span>`).join('')}</span>${a.skip >= today ? `<em>${+a.skip.slice(5, 7)}월 ${+a.skip.slice(8)}일은 건너뜀</em>` : ''}`;
+          return dstr(new Date(((a.on && a.date) || soon(a.time)) + 'T12:00'));
+        }
+        function renderA() {
+          const all = alarms(),
+            g = new Map();
+          for (const a of all) {
+            const k = a.grp || '';
+            g.has(k) ? g.get(k).push(a) : g.set(k, [a]);
+          }
+          $('groups').innerHTML =
+            [...g]
+              .sort((x, y) => (x[0] === '') - (y[0] === '') || x[0].localeCompare(y[0]))
+              .map(([n, l]) => {
+                const on = l.filter(isOn).length;
+                return `<div class="card grp">${n || g.size > 1 ? `<header><h2>${esc(n || '그 밖의 알람')}</h2><span>켜짐 ${on} · 꺼짐 ${l.length - on}</span><button class="sw" role="switch" aria-checked="${on > 0}" aria-label="${esc(n || '그 밖의 알람')} 모두 켜기" data-k="g${esc(n)}" data-g="${esc(n)}"></button></header>` : ''}${l.map((a) => `<div class="al ${isOn(a) ? '' : 'x'}"><button class="go" data-k="a${esc(a.id)}" data-e="${esc(a.id)}">${a.name ? `<em>${esc(a.name)}</em>` : ''}<b>${a.time}</b>${alarmSub(a)}</button><button class="sw" role="switch" aria-checked="${isOn(a)}" aria-label="${a.time} ${esc(a.name)} 알람" data-k="s${esc(a.id)}" data-s="${esc(a.id)}"></button></div>`).join('')}</div>`;
+              })
+              .join('') ||
+            (ready
+              ? '<div class="card none"><b>첫 알람을 추가해 보세요</b>아래 + 버튼을 눌러 시각과 요일을 정하면 됩니다.</div>'
+              : '');
+        }
+        $('groups').onclick = (e) => {
+          const b = e.target.closest('button');
+          if (!b) return;
+          if (b.dataset.e) openA(items.get(b.dataset.e));
+          else if (b.dataset.s) toggleA(items.get(b.dataset.s));
+          else {
+            const l = alarms().filter((a) => a.grp === b.dataset.g),
+              off = l.some(isOn);
+            l.filter((a) => isOn(a) === off).forEach(toggleA);
+            toast(off ? '그룹의 알람을 모두 껐습니다.' : '그룹의 알람을 모두 켰습니다.');
+          }
+        };
+
+        /* ---------- 리마인더 화면 ---------- */
+        let pick = '',
+          cat = '',
+          fold = ls('alimjang-fold') === '1',
+          max = 60;
+        const rems = () => [...items.values()].filter((i) => i.type === 'rem'),
+          cats = () => [{ n: MY, c: 0 }, ...(items.get('cats')?.list || [])];
+        const rcOf = (i) => (RC[i.color] || RC.b)[1];
+        const isLate = (i) => i.at && (i.allday ? days(at(i)) < 0 : +at(i) < Date.now());
+        function when(i) {
+          const d = at(i),
+            n = days(d),
+            day =
+              n === 0
+                ? '오늘'
+                : n === 1
+                  ? '내일'
+                  : n === -1
+                    ? '어제'
+                    : (d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() + '년 ' : '') + dstr(d);
+          return day + (i.allday ? '' : ' ' + hm(d));
+        }
+        const F = {
+          all: ['전체', (i) => !i.done, 'M4 6h16M4 12h16M4 18h16'],
+          today: ['오늘', (i) => !i.done && i.at && days(at(i)) <= 0, 'M5 6h14v14H5zM5 10h14M9 3v4M15 3v4'],
+          plan: ['예정', (i) => !i.done && i.at, 'M12 7v5l3 2M12 3a9 9 0 1 0 .01 0'],
+          star: [
+            '중요',
+            (i) => !i.done && i.star,
+            'M12 3.5l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6-4.5-4.1 6-.7z',
+          ],
+          none: ['알림 없음', (i) => !i.done && !i.at, 'M6 4h12v16H6zM9 9h6M9 13h6'],
+          done: ['완료됨', (i) => i.done, 'M12 3a9 9 0 1 0 .01 0M8 12.5l3 3 5-6'],
+        };
+        function gcal(i) {
+          const d = at(i),
+            z = (x) => ymd(x).replace(/-/g, ''),
+            e = new Date(d);
+          let r;
+          if (i.allday) {
+            e.setDate(e.getDate() + 1);
+            r = z(d) + '/' + z(e);
+          } else {
+            e.setMinutes(e.getMinutes() + 30);
+            const f = (x) => z(x) + 'T' + hm(x).replace(':', '') + '00';
+            r = f(d) + '/' + f(e);
+          }
+          const p = {
+            action: 'TEMPLATE',
+            text: i.title,
+            dates: r,
+            details: i.memo,
+            ctz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          };
+          if (i.rep) p.recur = 'RRULE:FREQ=' + { d: 'DAILY', w: 'WEEKLY', m: 'MONTHLY', y: 'YEARLY' }[i.rep];
+          return 'https://calendar.google.com/calendar/render?' + new URLSearchParams(p);
+        }
+        function row(i) {
+          const id = esc(i.id),
+            n = i.at ? days(at(i)) : 0;
+          return `<div class="card re ${i.done ? 'dn' : ''}" style="--c:${rcOf(i)}"><button class="ck" role="checkbox" aria-checked="${i.done}" aria-label="${esc(i.title)} 완료" data-k="c${id}" data-c="${id}"></button><button class="go" data-k="r${id}" data-e="${id}"><b>${esc(i.title)}</b>${i.at ? `<span class="${!i.done && isLate(i) ? 'late' : ''}">${when(i)}${!i.done && n > 1 ? ` · D-${n}` : ''}</span>` : ''}${i.rep ? `<span>${REP[i.rep]} 반복</span>` : ''}${i.snooze && !i.done ? `<span>${hm(new Date(i.snooze))}에 다시 알림</span>` : ''}${i.memo ? `<span>${esc(i.memo)}</span>` : ''}</button><button class="star" aria-pressed="${i.star}" aria-label="중요 표시" data-k="t${id}" data-t="${id}"><svg class="i" viewBox="0 0 24 24"><path d="${F.star[2]}"/></svg></button>${i.list.length || (i.at && !i.done && !isLate(i)) ? `<div class="sub">${i.list.map((x, k) => `<label><input type="checkbox" data-k="l${id}-${k}" data-l="${id}" data-n="${k}" ${x.d ? 'checked' : ''}><span>${esc(x.t)}</span></label>`).join('')}${i.at && !i.done && !isLate(i) ? `<a href="${esc(gcal(i))}" target="_blank" rel="noopener">구글 캘린더에 추가</a>` : ''}</div>` : ''}</div>`;
+        }
+        function renderR() {
+          const all = rems(),
+            q = $('q').hidden ? '' : $('q').value.trim().toLowerCase(),
+            cl = cats();
+          $('tiles').innerHTML = Object.entries(F)
+            .map(
+              ([k, [n, f, p]]) =>
+                `<button class="tile" type="button" data-k="f${k}" data-f="${k}" aria-pressed="${!cat && (pick || 'all') === k}"><svg class="i" viewBox="0 0 24 24"><path d="${p}"/></svg><span>${n}</span><b>${all.filter(f).length.toLocaleString()}</b></button>`,
+            )
+            .join('');
+          $('fold').textContent = fold ? '카테고리 펼치기' : '카테고리 접기';
+          $('fold').setAttribute('aria-expanded', !fold);
+          $('cats').hidden = fold;
+          $('cats').innerHTML =
+            cl
+              .map(
+                (c, k) =>
+                  `<button class="tile" type="button" data-k="k${k}" data-cat="${esc(c.n)}" aria-pressed="${cat === c.n}"><i style="--c:${COL[c.c]}"></i><span>${esc(c.n)}</span><b>${all.filter((i) => !i.done && i.cat === c.n).length}</b></button>`,
+              )
+              .join('') +
+            '<button class="tile" type="button" id="newcat" data-k="new"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg><span>카테고리 추가</span></button>';
+          let show = q
+            ? all.filter((i) =>
+                (i.title + ' ' + i.memo + ' ' + i.list.map((x) => x.t).join(' ')).toLowerCase().includes(q),
+              )
+            : cat
+              ? all.filter((i) => !i.done && i.cat === cat)
+              : all.filter(F[pick || 'all'][1]);
+          show.sort(
+            (a, b) =>
+              a.done - b.done ||
+              (a.done
+                ? b.doneAt - a.doneAt
+                : !a.at - !b.at || (a.at ? at(a) - at(b) : b.created - a.created)),
+          );
+          const S = ['지난 리마인더', '오늘', '7일 이내', '이후', '알림 없음', '완료됨'],
+            sec = (i) =>
+              i.done
+                ? 5
+                : !i.at
+                  ? 4
+                  : isLate(i) && days(at(i)) < 0
+                    ? 0
+                    : days(at(i)) === 0
+                      ? 1
+                      : days(at(i)) <= 7
+                        ? 2
+                        : 3;
+          const cut = show.slice(0, max);
+          $('rlist').innerHTML =
+            S.map((n, k) => {
+              const l = cut.filter((i) => sec(i) === k);
+              return l.length
+                ? `<div class="sec"><h2 style="font:inherit">${n}</h2>${k === 5 ? '<button data-clear="1" data-k="clear">모두 삭제</button>' : ''}</div><div class="rows">${l.map(row).join('')}</div>`
+                : '';
+            }).join('') +
+            (show.length > max
+              ? '<div class="sec"><button data-more="1" data-k="more">더 보기</button></div>'
+              : '') +
+            (show.length
+              ? ''
+              : `<div class="card none" style="margin-top:12px"><b>${!ready && !all.length ? '불러오는 중입니다' : all.length ? '해당하는 리마인더가 없습니다' : '첫 리마인더를 추가해 보세요'}</b>${ready && !all.length ? '아래 입력창에 할 일을 적으면 바로 저장됩니다.' : ''}</div>`) +
+            (cat && cat !== MY
+              ? '<div class="sec"><button data-dc="1" data-k="dc">이 카테고리 삭제</button></div>'
+              : '');
+        }
+        function finish(i) {
+          rings = rings.filter((r) => r.id !== i.id);
+          drawRings();
+          if (i.done) return put({ ...i, done: false, doneAt: 0 });
+          if (i.rep && i.at) {
+            let k = 1;
+            while (k < 6000 && +occ(i, k) <= Date.now()) k++;
+            const n = { ...moveTo(i, occ(i, k)), list: i.list.map((x) => ({ ...x, d: false })) };
+            put(n);
+            return toast(`완료했습니다. 다음은 ${when(n)}입니다.`, () => put(i));
+          }
+          put({ ...i, done: true, doneAt: Date.now(), snooze: 0 });
+          toast('리마인더를 완료했습니다.', () => put(i));
+        }
+        $('rlist').onclick = (e) => {
+          const b = e.target.closest('button');
+          if (!b) return;
+          const D = b.dataset,
+            g = (k) => items.get(k);
+          if (D.c) finish(g(D.c));
+          else if (D.e) openR(g(D.e));
+          else if (D.t) {
+            const i = g(D.t);
+            put({ ...i, star: !i.star });
+          } else if (D.more) {
+            max += 100;
+            renderR();
+          } else if (D.clear) {
+            const l = rems().filter((i) => i.done);
+            l.forEach((i) => del(i.id));
+            toast(`완료된 리마인더 ${l.length}개를 삭제했습니다.`, () => l.forEach(put));
+          } else if (D.dc) {
+            const n = cat,
+              l = rems().filter((i) => i.cat === n),
+              c = items.get('cats');
+            cat = '';
+            put({ ...c, list: c.list.filter((x) => x.n !== n) });
+            l.forEach((i) => put({ ...i, cat: MY }));
+            toast(`카테고리를 삭제하고 리마인더는 ‘${MY}’로 옮겼습니다.`, () => {
+              put(c);
+              l.forEach(put);
+            });
+          }
+        };
+        $('rlist').onchange = (e) => {
+          const b = e.target,
+            i = items.get(b.dataset.l);
+          if (i) put({ ...i, list: i.list.map((x, k) => (k === +b.dataset.n ? { ...x, d: b.checked } : x)) });
+        };
+        $('tiles').onclick = (e) => {
+          const b = e.target.closest('[data-f]');
+          if (b) {
+            pick = b.dataset.f;
+            cat = '';
+            max = 60;
+            render();
+          }
+        };
+        $('cats').onclick = (e) => {
+          const b = e.target.closest('button');
+          if (!b) return;
+          if (b.id === 'newcat') return openC();
+          cat = cat === b.dataset.cat ? '' : b.dataset.cat;
+          pick = '';
+          max = 60;
+          render();
+        };
+        $('fold').onclick = () => {
+          fold = !fold;
+          ls('alimjang-fold', fold ? '1' : '');
+          render();
+        };
+        $('find').onclick = () => {
+          const h = ($('q').hidden = !$('q').hidden);
+          $('find').setAttribute('aria-expanded', !h);
+          if (h) $('q').value = '';
+          else $('q').focus();
+          render();
+        };
+        $('q').oninput = () => renderR();
+
+        function render() {
+          today = ymd(new Date());
+          const key = document.activeElement?.dataset?.k;
+          $('v-al').hidden = view !== 'al';
+          $('v-re').hidden = view !== 're';
+          $('quick').hidden = view !== 're';
+          $('plus').hidden = view !== 'al';
+          for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.dataset.v === view);
+          heroA();
+          view === 'al' ? renderA() : renderR();
+          if (key) document.querySelector(`[data-k="${CSS.escape(key)}"]`)?.focus();
+        }
+        $('tabs').onclick = (e) => {
+          const b = e.target.closest('[data-v]');
+          if (b) {
+            view = b.dataset.v;
+            scrollTo(0, 0);
+            render();
+          }
+        };
+
+        /* ---------- 알람 편집 ---------- */
+        let edit = null;
+        const val = { h: 7, m: 0 };
+        const wheel = (id, k, n) => {
+          const c = $(id);
+          c.innerHTML = Array.from({ length: n }, (_, v) => `<div>${p2(v)}</div>`).join('');
+          const set = (v) => {
+            val[k] = v;
+            [...c.children].forEach((x, j) => x.classList.toggle('on', j === v));
+            c.setAttribute('aria-valuenow', v);
+            whenA();
+          };
+          c.onscroll = () => {
+            const v = Math.max(0, Math.min(n - 1, Math.round(c.scrollTop / 56)));
+            if (v !== val[k]) set(v);
+          };
+          c.onclick = (e) => {
+            const j = [...c.children].indexOf(e.target);
+            if (j >= 0) c.scrollTo({ top: j * 56, behavior: 'smooth' });
+          };
+          c.onkeydown = (e) => {
+            const s = { ArrowUp: -1, ArrowDown: 1, PageUp: -10, PageDown: 10 }[e.key];
+            if (s) {
+              e.preventDefault();
+              c.scrollTop = ((val[k] + s + n) % n) * 56;
+            }
+          };
+          c.setAttribute('aria-valuemin', 0);
+          c.setAttribute('aria-valuemax', n - 1);
+          return (v) => {
+            set(v);
+            c.scrollTop = v * 56;
+          };
+        };
+        $('days').innerHTML = [...WD]
+          .map(
+            (w, k) =>
+              `<label><input type="checkbox" id="d-${k}" value="${k}" aria-label="${w}요일">${w}</label>`,
+          )
+          .join('');
+        $('a-snd').innerHTML = Object.entries(SND)
+          .map(([k, v]) => `<option value="${k}">${v[0]}</option>`)
+          .join('');
+        const daysV = () => [...$('days').querySelectorAll(':checked')].map((x) => +x.value),
+          timeV = () => p2(val.h) + ':' + p2(val.m);
+        const readA = () => ({
+          time: timeV(),
+          days: daysV(),
+          date: $('a-date').value,
+          name: $('a-name').value.trim(),
+          grp: $('a-grp').value.trim(),
+          snd: $('a-snd').value,
+          vib: !!$('a-vib').value,
+          snz: $('a-snz').checked,
+          gap: +$('a-gap').value,
+          max: +$('a-max').value,
+          skip: $('a-skip').checked ? $('a-skip').dataset.d : '',
+        });
+        function whenA() {
+          const d = daysV(),
+            t = timeV();
+          $('a-when').textContent =
+            d.length === 7
+              ? '매일'
+              : d.length
+                ? '매주 ' + d.map((k) => WD[k]).join(', ')
+                : dstr(new Date(($('a-date').value || soon(t)) + 'T12:00')) + ' 한 번';
+          const n = d.length && nextA({ time: t, days: d, skip: '' }, Date.now());
+          $('a-skb').hidden = !n;
+          if (n) {
+            $('a-skt').textContent = `다음 알람 건너뛰기 (${dstr(n)})`;
+            if ($('a-skip').dataset.d !== ymd(n)) {
+              $('a-skip').dataset.d = ymd(n);
+              $('a-skip').checked = false;
+            }
+          }
+          $('a-snzs').hidden = !$('a-snz').checked;
+        }
+        const setH = wheel('w-h', 'h', 24),
+          setM = wheel('w-m', 'm', 60);
+        $('days').onchange = () => {
+          if (daysV().length) $('a-date').value = '';
+          whenA();
+        };
+        $('a-date').onchange = () => {
+          if ($('a-date').value)
+            $('days')
+              .querySelectorAll('input')
+              .forEach((x) => (x.checked = false));
+          whenA();
+        };
+        $('a-snz').onchange = whenA;
+        $('a-snd').onchange = () => play($('a-snd').value);
+        function openA(i, f) {
+          edit = i?.id || null;
+          const n = new Date(Date.now() + 60 * MIN),
+            v = f ||
+              i || {
+                time: hm(n),
+                days: [],
+                date: '',
+                name: '',
+                grp: '',
+                snd: 'bell',
+                vib: true,
+                snz: true,
+                gap: 5,
+                max: 3,
+                skip: '',
+              };
+          $('a-h').textContent = i ? '알람 수정' : '알람 추가';
+          $('a-del').hidden = !i;
+          $('a-err').textContent = '';
+          $('days')
+            .querySelectorAll('input')
+            .forEach((x) => (x.checked = v.days.includes(+x.value)));
+          $('a-date').value = !v.days.length && v.date >= today ? v.date : '';
+          $('a-name').value = v.name;
+          $('a-grp').value = v.grp;
+          $('a-snd').value = v.snd;
+          $('a-vib').value = v.vib ? '1' : '';
+          $('a-snz').checked = v.snz;
+          $('a-gap').value = v.gap;
+          $('a-max').value = v.max;
+          $('grps').innerHTML = [
+            ...new Set(
+              alarms()
+                .map((a) => a.grp)
+                .filter(Boolean),
+            ),
+          ]
+            .map((g) => `<option value="${esc(g)}">`)
+            .join('');
+          if (!$('ad').open) $('ad').showModal();
+          const [h, m] = v.time.split(':').map(Number);
+          setH(h);
+          setM(m);
+          $('a-skip').checked = !!v.skip && v.skip === $('a-skip').dataset.d;
+          $('ad').scrollTop = 0;
+          $('toast').hidden = true;
+          drawRings();
+        }
+        $('plus').onclick = () => openA();
+        $('af').onsubmit = (e) => {
+          e.preventDefault();
+          const f = readA(),
+            now = Date.now();
+          if (!f.days.length) {
+            if (f.date && +new Date(f.date + 'T' + f.time) <= now)
+              return ($('a-err').textContent = '이미 지난 시각입니다. 날짜나 시각을 바꿔 주세요.');
+            f.date ||= soon(f.time);
+          } else f.date = '';
+          const a = { id: edit || 'al' + uid(), type: 'alarm', ...f, on: true, last: now, z: 0, zn: 0 };
+          put(a);
+          $('ad').close();
+          toast(span(upcoming(a) - now) + ' 후에 알람이 울립니다.', null, 2000);
+        };
+        $('a-del').onclick = () => {
+          const i = items.get(edit);
+          $('ad').close();
+          if (i) {
+            del(i.id);
+            toast('알람을 삭제했습니다.', () => put(i));
+          }
+        };
+
+        /* ---------- 리마인더 편집 ---------- */
+        const inMin = (n) => new Date(Math.round((Date.now() + n * MIN) / MIN) * MIN),
+          dayAt = (n, h, m = 0) => {
+            const d = new Date();
+            d.setDate(d.getDate() + n);
+            d.setHours(h, m, 0, 0);
+            return d;
+          };
+        $('r-col').innerHTML = Object.entries(RC)
+          .map(
+            ([k, [n, c]]) =>
+              `<label><input type="radio" name="rc" id="rc-${k}" value="${k}"><i style="--c:${c}"></i>${n}</label>`,
+          )
+          .join('');
+        const QK = [
+          ['1시간 후', () => inMin(60)],
+          ['오늘 18:00', () => dayAt(0, 18)],
+          ['오늘 21:00', () => dayAt(0, 21)],
+          ['내일 09:00', () => dayAt(1, 9)],
+        ];
+        const setAt = (d) => {
+          $('r-date').value = ymd(d);
+          $('r-clock').value = hm(d);
+        };
+        const line = (x = { t: '', d: false }) => {
+          const d = document.createElement('div');
+          d.innerHTML =
+            '<input maxlength="100" aria-label="체크리스트 항목"><button type="button">삭제</button>';
+          d.dataset.d = x.d ? 1 : '';
+          d.firstChild.value = x.t;
+          d.lastChild.onclick = () => d.remove();
+          d.firstChild.onkeydown = (e) => {
+            if (e.key === 'Enter' && !e.isComposing) {
+              e.preventDefault();
+              line().firstChild.focus();
+            }
+          };
+          $('r-list').append(d);
+          return d;
+        };
+        const readR = () => ({
+          title: $('r-title').value.trim(),
+          memo: $('r-memo').value.trim(),
+          at: $('r-on').checked
+            ? $('r-date').value + 'T' + ($('r-all').value ? '09:00' : $('r-clock').value)
+            : '',
+          allday: !!$('r-all').value,
+          rep: $('r-on').checked ? $('r-rep').value : '',
+          leads: [...$('r-leads').querySelectorAll(':checked')].map((x) => +x.value),
+          list: [...$('r-list').children]
+            .map((d) => ({ t: d.firstChild.value.trim(), d: !!d.dataset.d }))
+            .filter((x) => x.t),
+          cat: $('r-cat').value,
+          star: !!$('r-star').value,
+          color: document.querySelector('[name=rc]:checked')?.value || 'b',
+        });
+        const showT = () => {
+          $('r-time').hidden = !$('r-on').checked;
+          $('r-clock').disabled = !!$('r-all').value;
+        };
+        $('r-on').onchange = () => {
+          showT();
+          if ($('r-on').checked && !$('r-date').value) setAt(inMin(60));
+        };
+        $('r-all').onchange = showT;
+        $('r-add').onclick = () => line().firstChild.focus();
+        $('r-quick').onclick = (e) => {
+          const b = e.target.closest('[data-q]');
+          if (b) {
+            setAt(QK[b.dataset.q][1]());
+            $('r-all').value = '';
+            showT();
+          }
+        };
+        function openR(i, f) {
+          edit = i?.id || null;
+          const v = {
+            title: '',
+            memo: '',
+            at: '',
+            allday: false,
+            rep: '',
+            leads: [0],
+            list: [],
+            cat: cat || MY,
+            star: pick === 'star',
+            color: 'b',
+            ...i,
+            ...f,
+          };
+          $('r-h').textContent = i ? '리마인더 수정' : '리마인더 추가';
+          $('r-del').hidden = !i;
+          $('r-err').textContent = '';
+          $('r-title').value = v.title;
+          $('r-memo').value = v.memo;
+          $('r-on').checked = !!v.at;
+          $('r-date').value = v.at.slice(0, 10);
+          $('r-clock').value = v.at.slice(11, 16);
+          $('r-all').value = v.allday ? '1' : '';
+          $('r-rep').value = v.rep;
+          $('r-star').value = v.star ? '1' : '';
+          $('rc-' + (RC[v.color] ? v.color : 'b')).checked = true;
+          $('r-cat').innerHTML = cats()
+            .map((c) => `<option>${esc(c.n)}</option>`)
+            .join('');
+          $('r-cat').value = v.cat;
+          if (!$('r-cat').value) $('r-cat').value = MY;
+          $('r-quick').innerHTML = QK.map(([n, g], k) =>
+            +g() > Date.now() ? `<button type="button" data-q="${k}">${n}</button>` : '',
+          ).join('');
+          $('r-leads').innerHTML = LEADS.map(
+            ([l, n]) =>
+              `<label><input type="checkbox" id="l-${l}" value="${l}" ${v.leads.includes(l) ? 'checked' : ''}>${n}</label>`,
+          ).join('');
+          $('r-list').innerHTML = '';
+          v.list.forEach(line);
+          showT();
+          if (!$('rd').open) $('rd').showModal();
+          $('rd').scrollTop = 0;
+          $('toast').hidden = true;
+          if (!i) $('r-title').focus();
+          drawRings();
+        }
+        $('rf').onsubmit = (e) => {
+          e.preventDefault();
+          const f = readR(),
+            o = items.get(edit),
+            now = Date.now(),
+            bad = (t, id) => {
+              $('r-err').textContent = t;
+              if (id) $(id).focus();
+            };
+          if (!f.title) return bad('제목을 입력해 주세요.', 'r-title');
+          let gone = [];
+          const same = o && o.at === f.at && o.rep === f.rep && String(o.leads) === String(f.leads);
+          if (f.at) {
+            if (!okAt(f.at) || f.at.length < 16) return bad('날짜와 시각을 정해 주세요.', 'r-date');
+            if (!f.leads.length) return bad('알림 시점을 하나 이상 골라 주세요.');
+            gone = f.leads.filter((l) => +new Date(f.at) - l * MIN <= now);
+            if (!same && !f.rep && gone.length === f.leads.length)
+              return bad('알림 시점이 이미 지났습니다. 앞으로의 시각으로 정해 주세요.', 'r-date');
+          }
+          put({
+            id: edit || 'r' + uid(),
+            type: 'rem',
+            ...f,
+            dom: f.at ? (same && o.dom) || +f.at.slice(8, 10) : 0,
+            fired: same ? o.fired : gone.map((l) => f.at + '|' + l),
+            snooze: same ? o.snooze : 0,
+            done: o?.done || false,
+            doneAt: o?.doneAt || 0,
+            created: o?.created || now,
+          });
+          if (!edit) $('qt').value = '';
+          $('rd').close();
+          toast('저장했습니다.');
+        };
+        $('r-del').onclick = () => {
+          const i = items.get(edit);
+          $('rd').close();
+          if (i) {
+            del(i.id);
+            toast('리마인더를 삭제했습니다.', () => put(i));
+          }
+        };
+        $('quick').onsubmit = (e) => {
+          e.preventDefault();
+          const t = $('qt').value.trim();
+          if (!t) return openR();
+          put({
+            id: 'r' + uid(),
+            type: 'rem',
+            title: t,
+            memo: '',
+            at: '',
+            allday: false,
+            rep: '',
+            dom: 0,
+            leads: [0],
+            fired: [],
+            snooze: 0,
+            list: [],
+            cat: cat || MY,
+            star: pick === 'star',
+            color: 'b',
+            done: false,
+            doneAt: 0,
+            created: Date.now(),
+          });
+          $('qt').value = '';
+          toast('저장했습니다. 항목을 누르면 시간을 정할 수 있습니다.');
+        };
+        $('qd').onclick = () => openR(null, { title: $('qt').value.trim() });
+
+        /* ---------- 카테고리 ---------- */
+        const CN = ['보라', '빨강', '파랑', '청록', '주황', '분홍'];
+        $('c-col').innerHTML = CN.map(
+          (n, k) => `<label><input type="radio" name="cc" id="cc-${k}" value="${k}">${n}</label>`,
+        ).join('');
+        function openC() {
+          if (!ready) return toast('불러온 뒤에 추가할 수 있습니다.');
+          $('c-name').value = '';
+          $('c-err').textContent = '';
+          $('cc-' + (cats().length % COL.length)).checked = true;
+          $('cd').showModal();
+          $('c-name').focus();
+        }
+        $('cf').onsubmit = (e) => {
+          e.preventDefault();
+          const n = $('c-name').value.trim();
+          if (!n) return ($('c-err').textContent = '이름을 입력해 주세요.');
+          if (cats().some((c) => c.n === n)) return ($('c-err').textContent = '이미 있는 이름입니다.');
+          put({
+            id: 'cats',
+            type: 'cats',
+            list: [
+              ...(items.get('cats')?.list || []),
+              { n, c: +document.querySelector('[name=cc]:checked').value },
+            ],
+          });
+          $('cd').close();
+        };
+        document.querySelectorAll('.no').forEach((b) => (b.onclick = () => b.closest('dialog').close()));
+        document.querySelectorAll('dialog.ed').forEach((d) => d.addEventListener('close', drawRings));
+
+        /* ---------- 꾹 눌러 선택·삭제 ---------- */
+        let hold = 0,
+          hx = 0,
+          hy = 0,
+          held = false,
+          doomed = [];
+        const sel = new Set();
+        const cardOf = (t) => t.closest?.('.al,.re'),
+          idOf = (c) => c.querySelector('.go').dataset.e,
+          cardId = (e) => {
+            const c = !e.target.closest('a') && cardOf(e.target);
+            return c ? idOf(c) : '';
+          };
+        const shown = () => [...$(view === 'al' ? 'groups' : 'rlist').querySelectorAll('.al,.re')];
+        function paint() {
+          const l = shown(),
+            ids = new Set(l.map(idOf));
+          for (const id of sel) if (!ids.has(id)) sel.delete(id);
+          const on = sel.size > 0;
+          document.body.classList.toggle('picking', on);
+          $('pk').hidden = !on;
+          $('pk-n').textContent = sel.size + '개 선택';
+          for (const c of l) {
+            const s = sel.has(idOf(c)),
+              g = c.querySelector('.go');
+            c.classList.toggle('sel', s);
+            on ? g.setAttribute('aria-pressed', s) : g.removeAttribute('aria-pressed');
+          }
+        }
+        function startPick(id) {
+          clearTimeout(hold);
+          if (!items.has(id) || document.querySelector('dialog[open]')) return;
+          held = true;
+          if (sel.has(id)) return;
+          sel.add(id);
+          try {
+            navigator.vibrate?.(20);
+          } catch {}
+          $('toast').hidden = true;
+          paint();
+        }
+        addEventListener('pointerdown', () => (held = false), true);
+        addEventListener(
+          'keydown',
+          (e) => {
+            held = false;
+            if (e.key === 'Escape' && sel.size && !document.querySelector('dialog[open]')) {
+              sel.clear();
+              paint();
+            }
+          },
+          true,
+        );
+        addEventListener(
+          'click',
+          (e) => {
+            const c = sel.size && cardOf(e.target);
+            if (!held && !c) return;
+            e.preventDefault();
+            e.stopPropagation();
+            if (held) {
+              held = false;
+              return;
+            }
+            const id = idOf(c);
+            if (!sel.delete(id)) sel.add(id);
+            paint();
+          },
+          true,
+        );
+        for (const b of [$('groups'), $('rlist')]) {
+          b.addEventListener('pointerdown', (e) => {
+            clearTimeout(hold);
+            const id = e.isPrimary && !e.button && cardId(e);
+            if (id) {
+              hx = e.clientX;
+              hy = e.clientY;
+              hold = setTimeout(startPick, 500, id);
+            }
+          });
+          b.addEventListener('contextmenu', (e) => {
+            const id = cardId(e);
+            if (id) {
+              e.preventDefault();
+              startPick(id);
+            }
+          });
+          new MutationObserver(paint).observe(b, { childList: true });
+        }
+        addEventListener('pointermove', (e) => {
+          if (Math.hypot(e.clientX - hx, e.clientY - hy) > 10) clearTimeout(hold);
+        });
+        for (const n of ['pointerup', 'pointercancel', 'scroll'])
+          addEventListener(n, () => clearTimeout(hold), true);
+        $('xd').onclick = (e) => {
+          if (e.target === $('xd')) $('xd').close();
+        };
+        $('pk-all').onclick = () => {
+          shown().forEach((c) => sel.add(idOf(c)));
+          paint();
+        };
+        $('pk-no').onclick = () => {
+          sel.clear();
+          paint();
+        };
+        $('pk-del').onclick = () => {
+          doomed = [...sel].map((id) => items.get(id)).filter(Boolean);
+          const n = doomed.length;
+          if (!n) return;
+          const a = doomed[0].type === 'alarm',
+            w = a ? '알람' : '리마인더',
+            t = doomed.map((i) => (a ? (i.time + ' ' + i.name).trim() : i.title));
+          $('x-h').textContent =
+            n > 1 ? `${w} ${n}개를 삭제할까요?` : a ? '알람을 삭제할까요?' : '리마인더를 삭제할까요?';
+          $('x-t').textContent = t.slice(0, 3).join(', ') + (n > 3 ? ` 외 ${n - 3}개` : '');
+          $('xd').showModal();
+          drawRings();
+        };
+        $('xf').onsubmit = (e) => {
+          e.preventDefault();
+          const l = doomed;
+          doomed = [];
+          sel.clear();
+          $('xd').close();
+          l.forEach((i) => del(i.id));
+          paint();
+          if (l.length)
+            toast(`${l[0].type === 'alarm' ? '알람' : '리마인더'} ${l.length}개를 삭제했습니다.`, () =>
+              l.forEach((i) => put(i)),
+            );
+        };
+
+        /* ---------- 시작 ---------- */
+        function tick() {
+          check();
+          heroA();
+          const m = hm(new Date());
+          if (m !== minute) {
+            minute = m;
+            if (fullQ.length) $('f-t').textContent = m;
+            render();
+          }
+        }
+        say('');
+        render();
+        boot();
+        setInterval(tick, 1000);
+        document.addEventListener('visibilitychange', () => document.hidden || tick());
+      }
+    </script>
+  </body>
+</html>
